@@ -7,6 +7,7 @@ import { Text as DefaultText, View as DefaultView } from 'react-native';
 import { useColorScheme } from './useColorScheme';
 
 import Colors from '@/constants/Colors';
+import { fonts } from '@/constants/Typography';
 
 type ThemeProps = {
   lightColor?: string;
@@ -34,12 +35,17 @@ export function Text(props: TextProps) {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
 
-  return <DefaultText style={[{ color }, style]} {...otherProps} />;
+  return <DefaultText style={[{ color, fontFamily: fonts.body }, style]} {...otherProps} />;
 }
 
 export function View(props: ViewProps) {
   const { style, lightColor, darkColor, ...otherProps } = props;
-  const backgroundColor = useThemeColor({ light: lightColor, dark: darkColor }, 'background');
+  const themedBackground = useThemeColor({ light: lightColor, dark: darkColor }, 'background');
+  // Only paint a background when explicitly requested via lightColor/darkColor (or the
+  // passed-in style). Otherwise this is a plain layout wrapper and should stay transparent —
+  // defaulting to the app background here paints visible seams on any wrapper nested inside
+  // a differently-toned card.
+  const backgroundColor = lightColor !== undefined || darkColor !== undefined ? themedBackground : 'transparent';
 
   return <DefaultView style={[{ backgroundColor }, style]} {...otherProps} />;
 }
