@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, View } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { fonts } from '@/constants/Typography';
+import ConfirmDialog from '@/src/components/ConfirmDialog';
 import ProfileForm from '@/src/components/ProfileForm';
 import { useQuitProfile } from '@/src/context/QuitProfileContext';
 import { useThemePreference } from '@/src/context/ThemePreferenceContext';
@@ -25,17 +27,7 @@ export default function SettingsScreen() {
   const colors = Colors[colorScheme];
   const router = useRouter();
   const insets = useSafeAreaInsets();
-
-  const handleReset = () => {
-    Alert.alert(
-      'Reset all data?',
-      'This clears your quit profile and craving history from this device. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Reset', style: 'destructive', onPress: () => resetAllData() },
-      ]
-    );
-  };
+  const [resetDialogVisible, setResetDialogVisible] = useState(false);
 
   return (
     <KeyboardAvoidingView
@@ -95,12 +87,27 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <Text style={[styles.sectionLabel, { color: colors.danger }]}>DANGER ZONE</Text>
           <Pressable
-            style={[styles.resetButton, { borderColor: colors.danger }]}
-            onPress={handleReset}>
-            <Text style={{ color: colors.danger, fontFamily: fonts.bodyBold }}>Reset all data</Text>
+            style={[styles.resetButton, { backgroundColor: colors.danger }]}
+            onPress={() => setResetDialogVisible(true)}>
+            <Text style={[styles.resetButtonLabel, { color: colors.onDanger, fontFamily: fonts.bodySemiBold }]}>
+              Reset all data
+            </Text>
           </Pressable>
         </View>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={resetDialogVisible}
+        title="Reset all data?"
+        message="This clears your quit profile and craving history from this device. This cannot be undone."
+        confirmLabel="Reset"
+        destructive
+        onCancel={() => setResetDialogVisible(false)}
+        onConfirm={() => {
+          setResetDialogVisible(false);
+          resetAllData();
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -135,10 +142,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   resetButton: {
-    borderWidth: 1.5,
-    borderRadius: 16,
-    paddingVertical: 14,
+    borderRadius: 999,
+    paddingVertical: 16,
     alignItems: 'center',
+  },
+  resetButtonLabel: {
+    fontSize: 16,
   },
   themeRow: {
     flexDirection: 'row',
